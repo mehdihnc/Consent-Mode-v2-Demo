@@ -1,0 +1,10 @@
+﻿example.com
+mozilla.org
+wikipedia.org
+shopify.com
+airbnb.com
+booking.com
+nytimes.com
+bbc.com
+lemonde.fr
+lequipe.fr

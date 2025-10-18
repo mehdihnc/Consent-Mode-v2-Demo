@@ -1,0 +1,6 @@
+﻿node_modules/
+playwright-report/
+consent_audit.log
+consent_audit.csv
+consent_audit.zip
+
