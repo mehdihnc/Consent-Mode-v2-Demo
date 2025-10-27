@@ -10,11 +10,18 @@ const DOMAINS_FILE = path.join(ROOT_DIR, "domains.txt");
 const OUTPUT_CSV = path.join(ROOT_DIR, "consent_audit.csv");
 const LOG_FILE = path.join(ROOT_DIR, "consent_audit.log");
 
+const NAV_TIMEOUT_MS = 30000;
+const NETWORK_IDLE_TIMEOUT_MS = 5000;
+const ACCEPT_ATTEMPTS = 6;
+const ACCEPT_RETRY_DELAY_MS = 2000;
+const POST_CONSENT_WAIT_MS = 10000;
+
 const CMP_SELECTORS = [
   "[data-cmp-accept]",
   "[data-testid='uc-accept-all-button']",
   "[aria-label*='Accepter']",
   "[aria-label*='Tout accepter']",
+  "[aria-label*='Accept all']",
   "[class*='acceptAll']",
   "[class*='AcceptAll']",
   "[id*='acceptAll']",
@@ -23,14 +30,23 @@ const CMP_SELECTORS = [
   "button[title*='Tout accepter']",
   "button[name*='accept']",
   "button[name*='Agree']",
+  "button[aria-label*='Accept all']",
   "button:has-text('Accepter')",
   "button:has-text('Tout accepter')",
   "button:has-text('Agree')",
+  "button:has-text('Accept all')",
   ".cmp-accept",
   "#accept",
   "#acceptAll",
   "#didomi-notice-agree-button",
   "#didomiPopupView-submit-button",
+  "#onetrust-accept-btn-handler",
+  ".ot-pc-accept-all",
+  ".ot-sdk-container [data-component*='accept-all']",
+  ".didomi-components-button--accept",
+  ".didomi-consent-popup__actions__button--accept",
+  ".axeptio_btn_acceptAll",
+  "#hs-eu-confirmation-button",
 ];
 
 const GA_MATCHERS = [
@@ -62,14 +78,20 @@ async function readDomains() {
     .filter((line) => line.length > 0 && !line.startsWith("#"));
 }
 
-async function appendLog(message) {
+async function logMessage(level, message, domain = "") {
   const timestamp = new Date().toISOString();
-  const line = `[${timestamp}] ${message}\n`;
+  const prefix = domain ? `${domain} - ` : "";
+  const line = `[${timestamp}] [${level}] ${prefix}${message}\n`;
   await fs.appendFile(LOG_FILE, line).catch(() => {});
+  if (level === "ERROR") {
+    console.error(`[${level}] ${prefix}${message}`);
+  } else if (level === "WARN") {
+    console.warn(`[${level}] ${prefix}${message}`);
+  }
 }
 
 async function findAcceptLocator(page) {
-  for (let attempt = 0; attempt < 5; attempt += 1) {
+  for (let attempt = 0; attempt < ACCEPT_ATTEMPTS; attempt += 1) {
     for (const selector of CMP_SELECTORS) {
       try {
         const locator = page.locator(selector).first();
@@ -83,7 +105,7 @@ async function findAcceptLocator(page) {
         // Ignore and try next selector
       }
     }
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(ACCEPT_RETRY_DELAY_MS);
   }
   return null;
 }
@@ -109,8 +131,9 @@ async function auditDomain(browser, domain) {
       }
     });
 
-    await page.goto(targetUrl, { waitUntil: "domcontentloaded", timeout: 30000 });
-    await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
+    await logMessage("INFO", "Audit started", domain);
+    await page.goto(targetUrl, { waitUntil: "domcontentloaded", timeout: NAV_TIMEOUT_MS });
+    await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_TIMEOUT_MS }).catch(() => {});
     await page.waitForTimeout(2000);
 
     const acceptLocator = await findAcceptLocator(page);
@@ -124,11 +147,16 @@ async function auditDomain(browser, domain) {
       throw new Error("CMP accept click failed");
     });
 
-    await page.waitForTimeout(10000);
+    await page.waitForTimeout(POST_CONSENT_WAIT_MS);
 
     result.flag = result.before === 0 && result.after > 0 ? "OPPORTUNITY" : "LOW";
+    await logMessage(
+      "INFO",
+      `Audit completed (before=${result.before}, after=${result.after}, flag=${result.flag})`,
+      domain
+    );
   } catch (error) {
-    await appendLog(`${domain} - ${error.message}`);
+    await logMessage("ERROR", error.message, domain);
     result.flag = "ERROR";
   } finally {
     if (context) {
@@ -162,8 +190,8 @@ async function main() {
       const startTime = Date.now();
       const outcome = await auditDomain(browser, domain);
       const duration = Date.now() - startTime;
-      if (duration > 30000) {
-        await appendLog(`${domain} - exceeded per-domain time budget (${duration}ms)`);
+      if (duration > NAV_TIMEOUT_MS) {
+        await logMessage("WARN", `Exceeded per-domain time budget (${duration}ms)`, domain);
       }
       results.push(outcome);
     }
@@ -182,7 +210,7 @@ const invokedScript = process.argv[1]
 
 if (invokedScript === import.meta.url) {
   main().catch(async (error) => {
-    await appendLog(`GLOBAL - ${error.message}`);
+    await logMessage("ERROR", error.message, "GLOBAL");
     console.error("Audit failed:", error);
     process.exitCode = 1;
   });

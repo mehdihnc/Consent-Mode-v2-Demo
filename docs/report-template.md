@@ -3,6 +3,10 @@
 ## Page 1
 
 ### Resume
+- Site :
+- CMP :
+- ID GA4 :
+- Date :
 - Objectif du test :
 - Resultat global :
 
@@ -15,7 +19,7 @@
 | Test | Statut (PASS/FAIL) | Notes |
 | --- | --- | --- |
 | Defaults "denied" avant consent |  |  |
-| Blocage des tags sans consentement |  |  |
+| Update consent declenche (`consent-granted`) |  |  |
 | Page_view GA4 apres accord |  |  |
 | Tags Ads autorises apres consentement |  |  |
 | Ordre de chargement GTM -> CMP -> GA4 |  |  |
@@ -25,9 +29,9 @@
 ## Page 2
 
 ### Preuves (3 captures)
-1. Capture 1 : 
-2. Capture 2 :
-3. Capture 3 :
+1. `proof_A1.png` : banniere CMP visible + Network vide (avant consent).
+2. `proof_A2.png` : clic Accepter + console `consent-granted`.
+3. `proof_A3.png` : DebugView `page_view` + requetes reseau apres accord.
 
 ### Next Steps
 - Action 1 :

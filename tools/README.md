@@ -1,4 +1,4 @@
-# Consent Audit Tool
+﻿# Consent Audit Tool
 
 Ce dossier contient un script Node.js permettant d auditer en lot le comportement Basic Consent Mode sur une liste de domaines.
 
@@ -22,3 +22,7 @@ Le script :
 ## Notes
 - Timeout de 30 s par domaine avec attente supplementaire de 10 s apres accepte.
 - Le flag vaut `OPPORTUNITY` si aucune requete avant consent mais des requetes apres, `LOW` sinon, `ERROR` en cas d echec.
+
+## Criteres de succes
+- Echantillon smoke (10 domaines) : au moins 60 % des lignes doivent sortir en `OPPORTUNITY`.
+- Parcours complet (100 domaines) : execution totale en moins de 10 minutes sur poste standard.

@@ -1,15 +1,15 @@
 ﻿# Checklist Go/No-Go Consent Mode Basic
 
-- [ ] Demo locale validee (`before = 0` / `after = OK`) et trois captures sauvegardees.
-- [ ] Rapport 2 pages renseigne (resume, methode, tableau, preuves, next steps).
-- [ ] Script d audit execute sur 10 domaines, `consent_audit.csv` et `consent_audit.log` sauvegardes.
-- [ ] `sales/sow-onepage.md` complete avec coordonnees et details client.
-- [ ] Templates `sales/emails.md` et `sales/loom-script.md` valides par le lead.
+- [ ] A1 / A2 / A3 valides et captures `proof_A1/2/3.png` disponibles.
+- [ ] Rapport 2 pages rempli (contexte, PASS/FAIL, preuves, next steps).
+- [ ] `consent_audit.csv` (et `.log`) generes apres audit 10 domaines.
+- [ ] `sales/sow-onepage.md` + lien de paiement finalises.
+- [ ] Templates `sales/emails.md` et `sales/loom-script.md` valides.
 
-## Ordre de fichiers a transmettre au prospect
-1. `consent_audit.csv`
-2. Captures d ecran (banniere CMP, console GA4 apres consent, dataLayer avant/apres)
-3. `docs/report-template.md` (version remplie pour le prospect)
-4. `sales/sow-onepage.md`
-5. `sales/pricing.md`
-6. `tools/README.md` (instructions techniques facultatives)
+## Ordre d envoi au prospect
+- [ ] Lien Loom (script client final).
+- [ ] Capture `proof_A3.png` (DebugView + requetes).
+- [ ] PDF du rapport 2 pages rempli.
+- [ ] Export `container.json` (si GTM concerne).
+- [ ] `consent_audit.csv` + `consent_audit.log`.
+- [ ] Lien GitHub du repo (version livree).

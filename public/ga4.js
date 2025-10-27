@@ -1,5 +1,5 @@
 ﻿(function () {
-  var measurementId = "G-DEMO1234";
+  var measurementId = "G-0WCR6V3RGL";
 
   if (typeof window.gtag !== "function") {
     console.warn("gtag is not available; GA4 cannot start.");
